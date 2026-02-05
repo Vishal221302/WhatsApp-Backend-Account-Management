@@ -4,9 +4,9 @@ node_modules/
 # Env
 .env
 
-# WhatsApp-web.js cache
-.wwebjs_cache/
-.wwebjs_auth/
+# # WhatsApp-web.js cache
+# .wwebjs_cache/
+# .wwebjs_auth/
 
 # Logs
 npm-debug.log*
