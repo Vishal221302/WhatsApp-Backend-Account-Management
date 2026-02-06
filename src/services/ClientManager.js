@@ -275,52 +275,40 @@ class ClientManager {
             // Explicitly sort by timestamp (newest first) to ensure order
             validChats.sort((a, b) => b.timestamp - a.timestamp);
 
-            // Enrich with profile pics (Strictly limit to top 15 for performance)
-            const topChats = validChats.slice(0, 15);
-            const otherChats = validChats.slice(15);
-
-            const enrichedTopChats = await Promise.all(topChats.map(async (chat) => {
-                let profilePicUrl = '';
-                try {
-                    // Try to get profile pic
-                    const contact = await chat.getContact();
-                    profilePicUrl = await contact.getProfilePicUrl();
-                } catch (e) {
-                    // ignore generic pfp fetch errors
-                }
-
-                return {
-                    id: chat.id._serialized,
-                    name: chat.name || chat.formattedTitle || chat.id.user,
-                    unreadCount: chat.unreadCount,
-                    isGroup: chat.isGroup,
-                    timestamp: chat.timestamp,
-                    profilePicUrl: profilePicUrl,
-                    lastMessage: {
-                        body: chat.lastMessage?.body || '',
-                        type: chat.lastMessage?.type || ''
-                    }
-                };
-            }));
-
-            // Map the rest efficiently without fetching pfp
-            const formattedOtherChats = otherChats.map(chat => ({
+            // Optimization: Map ALL chats directly without fetching profile pictures
+            // This avoids the N+1 network request problem that was slowing down the initial load.
+            const formattedChats = validChats.map(chat => ({
                 id: chat.id._serialized,
                 name: chat.name || chat.formattedTitle || chat.id.user,
                 unreadCount: chat.unreadCount,
                 isGroup: chat.isGroup,
-                isGroup: chat.isGroup,
                 timestamp: chat.timestamp,
+                profilePicUrl: '', // Optimization: Load lazily or use default
                 lastMessage: {
                     body: chat.lastMessage?.body || '',
                     type: chat.lastMessage?.type || ''
                 }
             }));
 
-            return [...enrichedTopChats, ...formattedOtherChats];
+            return formattedChats;
         } catch (error) {
             console.error('Error fetching chats:', error);
             throw error;
+        }
+    }
+
+    async getProfilePic(sessionId, chatId) {
+        const client = this.clients.get(sessionId);
+        if (!client) throw new Error('Client not found');
+
+        try {
+            const chat = await client.getChatById(chatId);
+            const contact = await chat.getContact();
+            const profilePicUrl = await contact.getProfilePicUrl();
+            return { profilePicUrl };
+        } catch (error) {
+            // It's common for getProfilePicUrl to fail (no pfp, privacy settings), so return empty string
+            return { profilePicUrl: '' };
         }
     }
 

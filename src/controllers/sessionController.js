@@ -77,6 +77,16 @@ exports.sendMessage = async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 }
+exports.getChatProfilePic = async (req, res) => {
+    const { sessionId, chatId } = req.params;
+    try {
+        const result = await req.clientManager.getProfilePic(sessionId, chatId);
+        res.json(result);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
 exports.getChatInfo = async (req, res) => {
     const { sessionId, chatId } = req.params;
     try {

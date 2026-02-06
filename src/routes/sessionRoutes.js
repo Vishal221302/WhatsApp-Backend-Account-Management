@@ -9,6 +9,7 @@ const {
     sendMessage,
     deleteMessage,
     getChatInfo,
+    getChatProfilePic,
     groupAction,
     getContacts,
     createGroup,
@@ -31,6 +32,7 @@ router.get('/:sessionId/chats/:chatId/messages', getMessages);
 router.post('/:sessionId/messages/send', upload.single('file'), sendMessage);
 router.post('/:sessionId/messages/delete', deleteMessage);
 router.get('/:sessionId/chats/:chatId/info', getChatInfo);
+router.get('/:sessionId/chats/:chatId/pfp', getChatProfilePic);
 router.post('/:sessionId/groups/:chatId/action', groupAction);
 router.get('/:sessionId/contacts', getContacts);
 router.post('/:sessionId/groups', createGroup);
